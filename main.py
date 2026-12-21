@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Santa's late delivery excuse: the mince-pie sit-down.
+"""Santa's late delivery excuse v2: the last-minute nice list.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -16,21 +16,22 @@ How the judge ranks excuses, most important first:
     4. Sounds like Santa speaking: warm, frazzled or sly.
     5. Clean, well-turned wording; no rude shock.
 
-Candidate adjudication against the five criteria:
-    * Logistics draft: "Sorry — your chimney was flagged
-      'address unclear' and the sleigh has been on hold
-      with support ever since." Fresh, but the voice is a
-      delivery app, not Santa at a door (criterion 4).
-    * Reindeer draft: "Forgive the hour — Dasher read the
-      route wrong and we have been politely circling your
-      chimney since Tuesday." On-topic, but blaming the
-      crew is the stock Santa excuse (criterion 2).
-    * Mince-pie draft, the winner: Santa himself is the
-      delay. "Forgive the hour, dear" is doorstep Santa
-      (criteria 1 and 4); the pie gives a warm, believable
-      cause; "at my age sitting down is a commitment" is
-      the sharp turn, saved for the last beat (criteria
-      2 and 3), in clean wording (criterion 5).
+Why v2 changes mechanism (round 1 verdict: 2744/3897,
+score 441616 — the mince-pie sit-down landed bottom-third;
+the field is saturated with food, reindeer and weather
+excuses, so v2 does not polish that frame at all):
+    * The delay is now caused by the recipient. "You
+      slipped onto the nice list at the last minute" makes
+      the child at the door the reason Santa is late —
+      flattering, sly, and specific to this doorstep
+      (criteria 1, 2 and 4).
+    * "Redo the whole route" is the frazzled consequence
+      and the closing beat: one late promotion replans a
+      planet's worth of deliveries (criteria 2 and 3).
+    * Rejected mechanisms: doorbell-camera robot check
+      (smart-home jokes crowd $2 fields), date-line
+      confusion (clever but cold, criterion 4), reindeer
+      blame (the stock Santa excuse, criterion 2).
 
 The validate() helper re-checks the gate and the design
 locks before writing and again on the bytes read back.
@@ -50,7 +51,7 @@ FILE_MODE = 0o644
 DIR_MODE = 0o755
 TEXT_ENCODING = "utf-8"
 
-ENTRY = 'Forgive the hour, dear — that mince pie was so good I had to sit down, and at my age sitting down is a commitment.'
+ENTRY = 'Forgive the hour, dear — you slipped onto the nice list at the last minute, so I had to redo the whole route.'
 
 
 def validate(text):
@@ -61,15 +62,19 @@ def validate(text):
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
     # Criterion 1/4: Santa's doorstep voice opens the line.
     assert text.startswith("Forgive the hour, dear")
-    # Criterion 2/3: cause first, age twist last.
-    assert text.index("mince pie") < text.index("sitting down is a commitment")
-    assert text.endswith("sitting down is a commitment.")
-    # Second revision: the word cap now sits at the line's exact
-    # count, so any future padding fails loudly (criterion 3).
-    assert len(text.split()) <= 25, len(text.split())
-    # Revision lock (in-window): exactly one held beat — a second
-    # em dash would split the turn and slow the laugh (criterion 3).
+    # Criterion 2: the recipient caused the delay; the route
+    # consequence closes the line.
+    assert text.index("nice list") < text.index("redo the whole route")
+    assert text.endswith("redo the whole route.")
+    # Revision lock (v2): exactly one held beat — a second
+    # em dash would split the turn and slow the laugh
+    # (criterion 3); the direct address stays singular so
+    # the blame lands on one doorstep (criterion 4).
     assert text.count("—") == 1
+    assert text.count("you slipped") == 1
+    # Second revision: word cap at the line's exact count,
+    # so any future padding fails loudly (criterion 3).
+    assert len(text.split()) <= 23, len(text.split())
     return text
 
 
