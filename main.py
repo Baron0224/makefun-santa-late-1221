@@ -64,7 +64,9 @@ def validate(text):
     # Criterion 2/3: cause first, age twist last.
     assert text.index("mince pie") < text.index("sitting down is a commitment")
     assert text.endswith("sitting down is a commitment.")
-    assert len(text.split()) <= 26, len(text.split())
+    # Second revision: the word cap now sits at the line's exact
+    # count, so any future padding fails loudly (criterion 3).
+    assert len(text.split()) <= 25, len(text.split())
     # Revision lock (in-window): exactly one held beat — a second
     # em dash would split the turn and slow the laugh (criterion 3).
     assert text.count("—") == 1
